@@ -1,0 +1,32 @@
+[
+  {
+    "question": "What is the attention mechanism in transformer models?",
+    "answer": "",
+    "contexts": [],
+    "ground_truth": "The attention mechanism allows models to weigh the importance of different input tokens when producing each output token. In transformers, self-attention computes query, key, and value matrices and uses scaled dot-product attention."
+  },
+  {
+    "question": "How does retrieval-augmented generation (RAG) work?",
+    "answer": "",
+    "contexts": [],
+    "ground_truth": "RAG combines a retrieval system with a generative model. It first retrieves relevant documents from a knowledge base using dense or sparse retrieval, then passes them as context to an LLM to generate grounded answers."
+  },
+  {
+    "question": "What is the difference between BM25 and dense retrieval?",
+    "answer": "",
+    "contexts": [],
+    "ground_truth": "BM25 is a lexical, sparse retrieval method based on term frequency and inverse document frequency. Dense retrieval uses neural embeddings to capture semantic similarity. Hybrid methods combine both for better coverage."
+  },
+  {
+    "question": "What are RAGAS metrics used for?",
+    "answer": "",
+    "contexts": [],
+    "ground_truth": "RAGAS metrics evaluate RAG pipeline quality across dimensions: faithfulness (are claims grounded in context?), answer relevancy (does the answer address the question?), context recall, and context precision."
+  },
+  {
+    "question": "How does LangGraph enable multi-agent workflows?",
+    "answer": "",
+    "contexts": [],
+    "ground_truth": "LangGraph uses a directed graph with cycles to model agent state machines. Nodes are Python functions that process shared state, edges define control flow, and conditional edges enable dynamic routing like retry loops."
+  }
+]

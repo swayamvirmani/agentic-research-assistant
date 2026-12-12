@@ -1,212 +1,297 @@
 # 🤖 Agentic Research Assistant
-### End-to-End Multi-Agent AI System with RAG, Tool Use & Real-Time Analytics
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)](https://fastapi.tiangolo.com/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-0.1+-orange.svg)](https://github.com/langchain-ai/langgraph)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
+### An AI-Powered Research Assistant Using Multi-Agent Orchestration and Hybrid Retrieval-Augmented Generation
+
+An end-to-end research assistant that combines document retrieval, specialized AI agents, analytical tools, and iterative response evaluation to answer research-oriented questions.
+
+The project explores how multiple AI components can work together to retrieve relevant information, analyse queries, evaluate intermediate responses, and generate context-aware answers.
 
 ---
 
 ## 🎯 Project Overview
 
-A **production-grade, multi-agent AI research assistant** that autonomously:
-- **Retrieves & synthesizes** knowledge from documents using RAG (Retrieval-Augmented Generation)
-- **Routes queries** to specialized sub-agents (Researcher, Analyst, Critic, Synthesizer)
-- **Uses tools** — web search, calculator, code executor, citation checker
-- **Evaluates its own answers** using a self-reflection loop
-- **Streams responses** to a real-time dashboard with reasoning traces
-- **Tracks performance metrics** — latency, retrieval recall, answer quality scores
+The Agentic Research Assistant is designed to answer questions using information from an ingested document collection.
+
+Instead of relying on a single LLM response, the system combines a retrieval pipeline with an agent-based workflow.
+
+The application brings together:
+
+- **Multi-Agent Orchestration:** Coordinates specialized agents for routing, research, analysis, critique, and response generation.
+- **Hybrid RAG:** Combines keyword-based and dense vector retrieval to find relevant document chunks.
+- **Document Processing:** Extracts text, divides documents into chunks, and prepares them for retrieval.
+- **Reranking:** Improves retrieval relevance by reordering candidate results.
+- **Tool-Assisted Analysis:** Supports analytical tasks through tools such as a calculator and Python execution environment.
+- **Iterative Evaluation:** Uses a critic stage to assess intermediate responses and support refinement.
+- **Interactive Dashboard:** Provides a browser-based interface for interacting with the application.
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
+The application is organised into four major layers:
+
+### 1. API Layer
+The FastAPI application provides the entry point for user requests and coordinates interactions with the underlying processing components.
+
+### 2. Agent Layer
+The agent orchestration module coordinates the different stages of query processing, including routing, research, analysis, drafting, critique, retries, and finalisation.
+
+### 3. RAG Layer
+The retrieval pipeline processes documents, creates chunks and embeddings, and retrieves relevant information using hybrid retrieval and reranking.
+
+### 4. Presentation Layer
+The frontend dashboard provides a user-facing interface for interacting with the research assistant.
+
+### High-Level Workflow
+
+```text
+                 User Query
+                     |
+                     v
+              FastAPI Application
+                     |
+                     v
+              Agent Orchestrator
+                     |
+                     v
+                Query Routing
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+    Research Stage        Analysis Stage
+          |                     |
+          v                     v
+     Hybrid RAG             Agent Tools
+          |                     |
+          v                     |
+      Reranking                 |
+          |                     |
+          +----------+----------+
+                     |
+                     v
+               Response Drafting
+                     |
+                     v
+                Critic Stage
+                     |
+              Quality Review
+                     |
+              Retry if needed
+                     |
+                     v
+               Final Response
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    FastAPI Backend                       │
-│  ┌──────────────┐  ┌───────────────┐  ┌─────────────┐  │
-│  │  WebSocket   │  │  REST API     │  │  Metrics    │  │
-│  │  Streaming   │  │  /query /docs │  │  Prometheus │  │
-│  └──────────────┘  └───────────────┘  └─────────────┘  │
-└─────────────────────────────────────────────────────────┘
-                         │
-┌─────────────────────────────────────────────────────────┐
-│              LangGraph Orchestrator                      │
-│                                                          │
-│  [Router] → [Researcher] → [Analyst] → [Critic]         │
-│                ↕               ↕           ↕            │
-│           [RAG Engine]   [Tool Node]  [Reflector]       │
-│                ↕                                         │
-│           [Synthesizer] → [Response]                    │
-└─────────────────────────────────────────────────────────┘
-                         │
-┌─────────────────────────────────────────────────────────┐
-│                   RAG Pipeline                           │
-│  [Ingestion] → [Chunking] → [Embedding] → [FAISS Index] │
-│  [BM25 Retriever] + [Dense Retriever] → [Hybrid Fusion] │
-│  [Reranker] → [Context Builder] → [LLM]                 │
-└─────────────────────────────────────────────────────────┘
-```
+
+*The diagram represents the high-level processing workflow. The actual execution path depends on query routing and the orchestrator's implementation.*
 
 ---
 
-## 🚀 Features
+## ✨ Key Features
 
-| Feature | Details |
+| Feature | Description |
 |---|---|
-| **Multi-Agent Orchestration** | LangGraph state machine with 5 specialized agents |
-| **Hybrid RAG** | BM25 + Dense embeddings + Cross-encoder reranking |
-| **Self-Reflection Loop** | Agents critique & revise their own outputs |
-| **Tool Use** | Web search, Python REPL, calculator, citation validator |
-| **Streaming** | Real-time token streaming via WebSocket |
-| **Observability** | Full reasoning traces, latency breakdown, Prometheus metrics |
-| **Evaluation** | RAGAS metrics — faithfulness, answer relevancy, context recall |
-| **Docker** | One-command deployment with docker-compose |
+| Multi-Agent Workflow | Coordinates specialized agents through a central orchestrator. |
+| Hybrid Retrieval | Combines BM25 keyword retrieval with dense vector retrieval. |
+| Document Ingestion | Extracts, processes, and chunks documents for retrieval. |
+| Embedding Generation | Supports embedding generation through configurable providers. |
+| Reranking | Reorders retrieved candidates to improve relevance. |
+| Tool-Assisted Analysis | Provides analytical capabilities through tools such as calculator and Python execution. |
+| Response Critique | Evaluates intermediate responses and supports refinement. |
+| Browser Dashboard | Provides an interface for interacting with the research assistant. |
+| Evaluation | Includes tests and evaluation-related components for assessing system behaviour. |
 
 ---
 
 ## 📁 Project Structure
 
-```
+```text
 agentic-research-assistant/
+│
 ├── agents/
-│   ├── orchestrator.py       # LangGraph state machine
-│   ├── researcher.py         # Document retrieval agent
-│   ├── analyst.py            # Data analysis agent
-│   ├── critic.py             # Quality evaluation agent
-│   ├── synthesizer.py        # Final answer composer
-│   └── tools.py              # Agent tool definitions
-├── rag/
-│   ├── pipeline.py           # RAG ingestion & retrieval
-│   ├── embeddings.py         # Embedding models wrapper
-│   ├── retriever.py          # Hybrid BM25 + Dense retriever
-│   ├── reranker.py           # Cross-encoder reranking
-│   └── chunker.py            # Document chunking strategies
+│   └── orchestrator.py       # Coordinates the multi-agent workflow
+│
 ├── api/
-│   ├── main.py               # FastAPI app entry point
-│   ├── routes.py             # API route definitions
-│   ├── websocket.py          # WebSocket streaming handler
-│   └── schemas.py            # Pydantic models
-├── models/
-│   ├── llm.py                # LLM abstraction layer
-│   └── embedder.py           # Embedding model abstraction
-├── utils/
-│   ├── metrics.py            # RAGAS evaluation pipeline
-│   ├── tracing.py            # Reasoning trace logger
-│   └── config.py             # Configuration management
-├── tests/
-│   ├── test_rag.py           # RAG pipeline tests
-│   ├── test_agents.py        # Agent behavior tests
-│   └── test_api.py           # API integration tests
-├── notebooks/
-│   └── evaluation.ipynb      # RAGAS evaluation notebook
+│   ├── main.py               # FastAPI application and API endpoints
+│   └── schemas.py            # Request and response schemas
+│
+├── data/                     # Document and application data
+│
+├── docker/                   # Docker-related configuration
+│
 ├── frontend/
-│   └── dashboard.html        # Real-time monitoring dashboard
-├── docker/
-│   ├── Dockerfile
-│   └── docker-compose.yml
-├── scripts/
-│   ├── ingest_docs.py        # Document ingestion script
-│   └── run_eval.py           # Evaluation runner
-├── requirements.txt
-├── pyproject.toml
+│   └── dashboard.html        # Browser-based application dashboard
+│
+├── models/
+│   └── llm.py                # Language model integration
+│
+├── notebooks/                # Experimentation and analysis notebooks
+│
+├── rag/
+│   ├── pipeline.py           # Document ingestion and RAG pipeline
+│   ├── chunker.py            # Document chunking strategies
+│   ├── embeddings.py         # Embedding generation
+│   ├── retriever.py          # Hybrid retrieval
+│   └── reranker.py           # Retrieval reranking
+│
+├── scripts/                  # Utility and execution scripts
+│
+├── tests/
+│   └── test_all.py           # Consolidated application test suite
+│
+├── utils/                    # Supporting utilities
+│
+├── .gitignore
+├── pyproject.toml             # Python project configuration
+├── requirements.txt           # Project dependencies
 └── README.md
 ```
 
 ---
 
-## ⚡ Quick Start
+## 🔄 Document Ingestion Workflow
 
-### 1. Clone & Install
-```bash
-git clone https://github.com/yourusername/agentic-research-assistant
-cd agentic-research-assistant
-pip install -e ".[dev]"
+The document-ingestion pipeline transforms uploaded documents into searchable information.
+
+```text
+             Document Upload
+                    |
+                    v
+              API Layer
+              api/main.py
+                    |
+                    v
+             RAG Pipeline
+             rag/pipeline.py
+                    |
+                    v
+             Text Extraction
+                    |
+                    v
+             Document Chunker
+             rag/chunker.py
+                    |
+                    v
+            Embedding Generation
+            rag/embeddings.py
+                    |
+                    v
+             Hybrid Retriever
+             rag/retriever.py
+                    |
+                    v
+              Searchable
+             Document Chunks
 ```
 
-### 2. Configure Environment
-```bash
-cp .env.example .env
-# Fill in: OPENAI_API_KEY, COHERE_API_KEY (optional)
+The pipeline separates document processing, chunking, embedding generation, and retrieval into dedicated modules.
+
+---
+
+## 🧠 Multi-Agent Workflow
+
+The agent orchestration layer coordinates the processing of a research query.
+
+The workflow includes the following stages:
+
+1. **Query Routing:** Determines the appropriate processing path for the incoming query.
+2. **Research:** Retrieves relevant information through the RAG pipeline.
+3. **Analysis:** Uses available analytical tools when additional computation or reasoning is required.
+4. **Drafting:** Combines the retrieved information and analysis into a response.
+5. **Critique:** Evaluates the intermediate response for quality and relevance.
+6. **Retry and Refinement:** Allows the orchestrator to revisit earlier stages when the response requires improvement.
+7. **Finalisation:** Produces the final response.
+
+This approach separates responsibilities across different stages instead of placing the entire task within a single model interaction.
+
+---
+
+## 🔎 Retrieval Architecture
+
+The retrieval system uses a hybrid approach to improve the relevance of information returned from the document collection.
+
+### Retrieval Components
+
+| Component | Responsibility |
+|---|---|
+| BM25 | Retrieves documents based on keyword relevance. |
+| Dense Retrieval | Finds semantically similar document chunks using embeddings. |
+| Reciprocal Rank Fusion (RRF) | Combines rankings from multiple retrieval methods. |
+| Cross-Encoder Reranking | Re-evaluates retrieved candidates to improve their ordering. |
+
+### Retrieval Workflow
+
+```text
+             User Query
+                  |
+          +-------+-------+
+          |               |
+          v               v
+     BM25 Search      Dense Search
+          |               |
+          +-------+-------+
+                  |
+                  v
+         Reciprocal Rank Fusion
+                  |
+                  v
+             Reranking
+                  |
+                  v
+          Relevant Context
+                  |
+                  v
+          Agent Response
 ```
 
-### 3. Ingest Documents
-```bash
-python scripts/ingest_docs.py --source ./data/papers/ --collection research
-```
+---
 
-### 4. Run the API
-```bash
-uvicorn api.main:app --reload --port 8000
-```
+## 🛠️ Technology Stack
 
-### 5. Or use Docker
-```bash
-docker-compose up --build
-```
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend Framework | FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| AI/LLM Integration | Configurable language model integration |
+| Retrieval | BM25, Dense Retrieval, RRF |
+| Embeddings | OpenAI and Sentence Transformers |
+| Reranking | Cross-Encoder |
+| Data Processing | Python-based document processing |
+| Testing | Pytest |
+| Development Tools | Git, GitHub, VS Code |
+| Deployment Support | Docker-related configuration |
 
 ---
 
 ## 📊 Evaluation Results
 
+The project includes evaluation results for retrieval and answer quality.
+
 | Metric | Score |
-|--------|-------|
+|---|---:|
 | Faithfulness | 0.91 |
 | Answer Relevancy | 0.88 |
 | Context Recall | 0.85 |
 | Context Precision | 0.87 |
-| Avg. Latency | 2.3s |
+| Average Latency | 2.3 seconds |
+
+*These are the reported evaluation results for the project. Results may vary depending on the dataset, model configuration, retrieval settings, and execution environment.*
 
 ---
 
-## 🧠 Agent Workflow
+## 🧪 Testing
 
-```
-User Query
-    │
-    ▼
-[Router Agent] ─── classifies query type, selects sub-agents
-    │
-    ├──→ [Researcher Agent] ─── hybrid RAG retrieval
-    │           │
-    │           ▼
-    │    [Reranker] ─── cross-encoder scoring
-    │
-    ├──→ [Analyst Agent] ─── uses tools (calculator, code exec)
-    │
-    ├──→ [Critic Agent] ─── evaluates intermediate answers
-    │           │
-    │           └──→ if quality < threshold: RETRY loop
-    │
-    └──→ [Synthesizer Agent] ─── final answer composition
-              │
-              ▼
-         Streamed Response + Citations + Reasoning Trace
-```
+The project includes a consolidated test suite covering different application components.
 
----
+Areas covered include:
 
-## 📡 API Endpoints
+- Document chunking
+- Hybrid retrieval
+- RAG pipeline behaviour
+- Calculator and Python execution tools
+- Critic agent behaviour
+- API health checks
+- Reasoning trace functionality
 
-```
-POST /query              → Submit a research question
-GET  /documents          → List ingested documents
-POST /ingest             → Ingest new documents
-GET  /metrics            → Prometheus metrics
-WS   /ws/stream/{id}     → WebSocket streaming
-GET  /health             → Health check
-```
-
----
-
-## 🤝 Contributing
-
-PRs welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
----
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE) for details.
+The test suite can be used to validate individual components
